@@ -1,10 +1,28 @@
+
 import java.util.List;
 public class Main {
     public static void main(String[] args) {
         Inventory inventory = new Inventory();
         for(;;){
-            System.out.println("Welcome to ShopSphere Inventory Hub!");
-            System.out.println("1. Add Product \n2. List Products \n3. Increase Stock \n4. Decrease Stock \n5. Low Stock Alert \n6. Exit");
+            System.out.print(ConsoleColors.RESET);
+System.out.println("""
+    ╔══════════════════════════════════════════╗
+    ║           S H O P S P H E R E            ║
+    ║        Inventory Management Hub          ║
+    ╚══════════════════════════════════════════╝
+
+        MAIN MENU
+        ──────────────────────────────────────
+
+        [1]  Add Product
+        [2]  List Products
+        [3]  Increase Stock
+        [4]  Decrease Stock
+        [5]  Low Stock Alert
+        [6]  Exit Application
+
+        ──────────────────────────────────────
+        """);
             int choice = InputHelper.getIntInput("Enter your choice: ");
 
             switch (choice) {
@@ -17,25 +35,31 @@ public class Main {
                         int stockQuantity = InputHelper.getIntInput("Enter Stock Quantity: ");
                         Product product = new Product(id, name, price, stockQuantity);
                         if(inventory.addProduct(product)) {
-                            System.out.println("Product added successfully!");
+                            System.out.println(ConsoleColors.GREEN + "Product added successfully!" + ConsoleColors.RESET);
                         } else {
-                            System.out.println("Failed to add product. Please check the details and try again.");
+                            System.out.println(ConsoleColors.RED + "Failed to add product. Please check the details and try again." + ConsoleColors.RESET);
                         }
                     } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
+                        System.out.println(ConsoleColors.RED + "Error: " + e.getMessage() + ConsoleColors.RESET);
                     }
                     break;
                 case 2:
                     // List Products logic
                     List<Product> products = inventory.listProducts();
+                    
                     if(products.isEmpty()) {
-                        System.out.println("No products available.");
+                        System.out.println(ConsoleColors.YELLOW + "No products available." + ConsoleColors.RESET);
                     } else {
-                        System.out.println("Product List:");
+                        System.out.println("\nProduct INVENTORY");
+                    System.out.println("--------------------------------------------------------------");
+                    System.out.printf("%-8s %-20s %-15s %8s%n", "ID", "Name", "Price", "Stock Quantity");
+                    System.out.println("--------------------------------------------------------------");
                     }
                     for (Product item : products) {
-                        System.out.println("ID: " + item.getId() + ", Name: " + item.getName() + ", Price: " + item.getPrice() + ", Stock Quantity: " + item.getStockQuantity());
+                        System.out.printf("%-8d %-20s %,15.2f %8d%n", item.getId(), item.getName(), item.getPrice(), item.getStockQuantity());
                     }
+                    System.out.println("--------------------------------------------------------------");
+                    System.out.println(ConsoleColors.CYAN + "Total Products: " + products.size() + ConsoleColors.RESET);
                     break;
                 case 3:
                     // Increase Stock logic
@@ -44,12 +68,12 @@ public class Main {
                     if (productToIncrease != null) {
                         int quantity = InputHelper.getIntInput("Enter quantity to add: ");
                         if(productToIncrease.increaseStock(quantity)) {
-                            System.out.println("Stock increased successfully! New Stock Quantity: " + productToIncrease.getStockQuantity());
+                            System.out.println(ConsoleColors.GREEN + "Stock increased successfully! New Stock Quantity: " + productToIncrease.getStockQuantity() + ConsoleColors.RESET);
                         } else {
-                            System.out.println("Failed to increase stock. Check the quantity and try again.");
+                            System.out.println(ConsoleColors.RED + "Failed to increase stock. Check the quantity and try again." + ConsoleColors.RESET);
                         }
                     } else {
-                        System.out.println("Product not found.");
+                        System.out.println(ConsoleColors.RED + "Product not found." + ConsoleColors.RESET);
                     }
                     break;
                 case 4:
@@ -59,13 +83,13 @@ public class Main {
                     if (productToDecrease != null) {
                         int quantity = InputHelper.getIntInput("Enter quantity to remove: ");
                         if(productToDecrease.decreaseStock(quantity)) {
-                            System.out.println("Stock decreased successfully! New Stock Quantity: " + productToDecrease.getStockQuantity());
+                            System.out.println(ConsoleColors.GREEN + "Stock decreased successfully! New Stock Quantity: " + productToDecrease.getStockQuantity() + ConsoleColors.RESET);
                         } else {
-                            System.out.println("Failed to decrease stock. Check the quantity and try again.");
+                            System.out.println(ConsoleColors.RED + "Failed to decrease stock. Check the quantity and try again." + ConsoleColors.RESET);
                         }
                     }
                     else {
-                        System.out.println("Product not found.");
+                        System.out.println(ConsoleColors.RED + "Product not found." + ConsoleColors.RESET);
                     }
                     break;
                 case 5:
@@ -73,11 +97,11 @@ public class Main {
                     int threshold = InputHelper.getIntInput("Enter low stock threshold: ");
                     List<Product> lowStockProducts = inventory.getLowStockProducts(threshold);
                     if(lowStockProducts == null){
-                        System.out.println("Threshold cannot be negative.");
+                        System.out.println(ConsoleColors.RED + "Threshold cannot be negative." + ConsoleColors.RESET);
                     } else if(lowStockProducts.isEmpty()) {
-                        System.out.println("No products are below the specified threshold.");
+                        System.out.println(ConsoleColors.YELLOW + "No products are below the specified threshold." + ConsoleColors.RESET);
                     } else {
-                        System.out.println("Low stock products:");
+                        System.out.println(ConsoleColors.CYAN + "Low stock products:" + ConsoleColors.RESET);
                         for (Product lowStockProduct : lowStockProducts) {
                             System.out.println("ID: " + lowStockProduct.getId() + ", Name: " + lowStockProduct.getName() + ", Stock Quantity: " + lowStockProduct.getStockQuantity());
                         }
